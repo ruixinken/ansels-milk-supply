@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f3ee">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Ansel's Milk Supply">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Ansel’s Milk Supply</title>
+<style>
+:root{--bg:#f7f3ee;--card:#fffdf9;--ink:#342f2b;--muted:#81766d;--line:#e9dfd5;--accent:#8b7664;--soft:#efe7df;--green:#53745e;--red:#a24f49}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)}
+header{max-width:760px;margin:0 auto;padding:22px 4px 12px}h1{font-size:25px;margin:0 0 4px;letter-spacing:-.5px}header p{margin:0;color:var(--muted);font-size:13px}
+main{max-width:760px;margin:auto}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 14px}.stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:15px}.stat small,.muted{color:var(--muted)}.stat strong{display:block;font-size:26px;margin:5px 0 1px;font-variant-numeric:tabular-nums}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;background:#eee6dd;padding:5px;border-radius:14px;margin:12px 0}.tab{border:0;background:transparent;padding:10px 3px;border-radius:10px;color:var(--muted);font-size:13px}.tab.active{background:white;color:var(--ink);font-weight:650;box-shadow:0 1px 4px #0001}
+.panel{margin:12px 0}.panel h2{font-size:18px;margin:0 0 13px}.panel h3{font-size:15px;margin:16px 0 8px}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 5px}input,textarea,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);font:inherit;min-height:44px}textarea{min-height:70px;resize:vertical}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{border:0;border-radius:12px;padding:13px 15px;background:var(--accent);color:white;font-weight:650;font-size:15px;width:100%;margin-top:12px}.btn.secondary{background:var(--soft);color:var(--ink)}.btn.danger{background:#f5e6e3;color:var(--red)}.check{display:flex;align-items:center;gap:9px;margin:12px 0;color:var(--ink);font-size:14px}.check input{width:19px;min-height:19px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.item{border-top:1px solid var(--line);padding:11px 0}.item:first-child{border-top:0}.pill{font-size:11px;border-radius:99px;padding:4px 8px;background:var(--soft);color:var(--muted)}.big{font-size:24px;font-weight:700}.hidden{display:none!important}.hint{font-size:12px;color:var(--muted);line-height:1.45}.empty{color:var(--muted);font-size:13px;padding:10px 0}.actions{display:flex;gap:8px}.actions button{width:auto;flex:1}.footer{font-size:11px;color:var(--muted);text-align:center;padding:20px 0 30px}
+</style>
+</head>
+<body>
+<header><h1>Ansel’s Milk Supply</h1><p>Pumping, freezer inventory & tomorrow’s pump plan · stored on this device</p></header>
+<main>
+<section class="stats">
+ <div class="stat"><small>Today’s expressed</small><strong id="todayMl">0 ml</strong><small id="todaySessions">0 sessions</small></div>
+ <div class="stat"><small>Freezer balance</small><strong id="freezerMl">0 ml</strong><small id="bagCount">0 Ziploc bags</small></div>
+</section>
+<nav>
+ <button class="tab active" data-tab="pump">Pump</button><button class="tab" data-tab="freezer">Freezer</button><button class="tab" data-tab="plan">Schedule</button><button class="tab" data-tab="data">Data</button>
+</nav>
+<section id="pump" class="view">
+ <div class="panel">
+  <h2>Log a pump session</h2>
+  <div class="grid"><div><label>Date</label><input id="pDate" type="date"></div><div><label>Time</label><input id="pTime" type="time"></div></div>
+  <div class="grid"><div><label>Left breast (ml)</label><input id="left" type="number" min="0" step="1" value="0"></div><div><label>Right breast (ml)</label><input id="right" type="number" min="0" step="1" value="0"></div></div>
+  <div class="row" style="margin-top:10px"><span class="muted">Combined output</span><strong id="combined">0 ml</strong></div>
+  <label class="check"><input id="latched" type="checkbox"> Also latched Ansel directly</label>
+  <label>Notes (optional)</label><textarea id="pNote" placeholder="e.g. 5 min latch, good letdown, breast felt softer"></textarea>
+  <button class="btn" id="savePump">Save session</button>
+ </div>
+ <div class="panel">
+  <h2>Daily pumping summary</h2><label>Choose calendar day</label><input id="summaryDate" type="date">
+  <div class="big" id="dayTotal">0 ml</div><div class="hint" id="daySplit">Left 0 ml · Right 0 ml · 0 sessions</div>
+  <h3>Session history</h3><div id="pumpHistory"></div>
+ </div>
+</section>
+<section id="freezer" class="view hidden">
+ <div class="panel">
+  <h2>Freezer inventory</h2><div class="grid"><div><small class="muted">Available milk</small><div class="big" id="availableMl">0 ml</div></div><div><small class="muted">Bags remaining</small><div class="big" id="availableBags">0</div></div></div>
+  <p class="hint">Each entry represents one dated, numbered Ziploc batch. Enter the combined milk volume and the number of bags in that batch.</p>
+ </div>
+ <div class="panel">
+  <h2>Add frozen milk</h2><div class="grid"><div><label>Packed date</label><input id="fDate" type="date"></div><div><label>First bag number</label><input id="fNumber" type="number" min="1" value="1"></div></div>
+  <div class="grid"><div><label>Number of bags</label><input id="fBags" type="number" min="1" value="1"></div><div><label>Total milk (ml)</label><input id="fMl" type="number" min="1" placeholder="e.g. 1200"></div></div>
+  <button class="btn" id="addBatch">Add to freezer</button>
+ </div>
+ <div class="panel">
+  <h2>Record frozen milk usage</h2><label>Milk used (ml)</label><input id="useMl" type="number" min="1" placeholder="e.g. 120">
+  <label>Number of Ziploc bags emptied</label><input id="useBags" type="number" min="0" value="0">
+  <p class="hint">Milk volume and emptied bags are deducted oldest-first (FIFO). Record the number of bags actually emptied; bag counts are not inferred from ml because packs may contain different volumes.</p>
+  <button class="btn" id="useMilk">Record usage</button>
+ </div>
+ <div class="panel"><h2>FIFO inventory · oldest first</h2><div id="batchList"></div></div>
+</section>
+<section id="plan" class="view hidden">
+ <div class="panel">
+  <h2>Plan tomorrow’s pumps</h2><p class="hint">Add the sessions you want for tomorrow. Copy the alarm list into your iPhone Shortcut workflow below.</p>
+  <div class="grid"><div><label>Time</label><input id="planTime" type="time" value="03:00"></div><div><label>Label (optional)</label><input id="planLabel" placeholder="Overnight pump"></div></div>
+  <button class="btn" id="addPlan">Add planned session</button>
+  <h3 id="planDateLabel"></h3><div id="planList"></div>
+  <button class="btn secondary" id="copyAlarms">Copy alarm times for Shortcuts</button>
+  <p class="hint">Copying prepares the times; it does not create alarms by itself.</p>
+ </div>
+ <div class="panel"><h2>iPhone Shortcut setup</h2><ol class="hint"><li>Open Apple’s Shortcuts app and create a shortcut called “Set Ansel Pump Alarms”.</li><li>Add “Ask for Input” (Text) and paste/type the copied alarm times, one per line.</li><li>Add “Split Text” and split by New Lines.</li><li>Add “Repeat with Each” over the split items.</li><li>Inside Repeat, add the Clock action “Create Alarm” (or “Add New Alarm”, depending on iOS wording). Use the Repeat Item as the alarm time and label it “Pump – Ansel”.</li><li>Run once and approve any Clock permission prompt. Test with a near-future time before relying on it overnight.</li></ol><p class="hint">Clock actions and variable time support differ across iOS releases. If your version does not accept a time variable in Create Alarm, use one Create Alarm action per planned time or use the Clock app manually.</p></div>
+</section>
+<section id="data" class="view hidden">
+ <div class="panel"><h2>Data & backup</h2><p class="hint">Your records are saved in this browser on this device. They are not uploaded to a server. Export backups regularly, especially before clearing Safari website data or changing phones.</p>
+  <div class="actions"><button class="btn" id="exportJson">Export backup</button><button class="btn secondary" id="exportCsv">Export pump CSV</button></div>
+  <label>Restore a JSON backup</label><input type="file" id="importFile" accept=".json,application/json">
+  <button class="btn danger" id="clearData">Delete all app data</button>
+ </div>
+ <div class="panel"><h2>Migration notes</h2><p class="hint">This build includes a place to import your earlier records. The previous chat contains a few historical pump notes, but not a complete verified day-by-day ledger. Add or import only figures you can confirm; do not treat incomplete historical snippets as a full record.</p></div>
+</section>
+<div class="footer">Ansel’s Milk Supply · Local device storage · Backup regularly</div>
+</main>
+<script>
+const KEY='anselsMilkSupply_v1';
+const $=id=>document.getElementById(id);
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const nowTime=()=>{const d=new Date();return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+let db={pumps:[],batches:[],usage:[],plans:{}};
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&typeof v==='object')db={...db,...v}}catch(e){}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function mlAvailable(){return db.batches.reduce((a,b)=>a+Math.max(0,b.ml-b.usedMl),0)}
+function bagsAvailable(){return db.batches.reduce((a,b)=>a+b.bagsRemaining,0)}
+function render(){
+ const t=today(),todayRows=db.pumps.filter(p=>p.date===t);
+ $('todayMl').textContent=todayRows.reduce((a,p)=>a+p.left+p.right,0)+' ml';$('todaySessions').textContent=todayRows.length+' sessions';
+ $('freezerMl').textContent=mlAvailable()+' ml';$('bagCount').textContent=bagsAvailable()+' Ziploc bags';
+ const date=$('summaryDate').value||t,rows=db.pumps.filter(p=>p.date===date).sort((a,b)=>b.time.localeCompare(a.time));
+ $('dayTotal').textContent=rows.reduce((a,p)=>a+p.left+p.right,0)+' ml';
+ $('daySplit').textContent=`Left ${rows.reduce((a,p)=>a+p.left,0)} ml · Right ${rows.reduce((a,p)=>a+p.right,0)} ml · ${rows.length} sessions · ${rows.filter(p=>p.latched).length} latch sessions`;
+ $('pumpHistory').innerHTML=rows.length?rows.map(p=>`<div class="item"><div class="row"><strong>${esc(p.time)} · ${p.left+p.right} ml</strong><span class="pill">${p.latched?'Latched + pumped':'Pumped'}</span></div><div class="hint">Left ${p.left} ml · Right ${p.right} ml${p.note?' · '+esc(p.note):''}</div><button class="btn secondary" data-del-pump="${p.id}">Delete</button></div>`).join(''):'<div class="empty">No sessions logged for this date.</div>';
+ $('availableMl').textContent=mlAvailable()+' ml';$('availableBags').textContent=bagsAvailable();
+ const ordered=[...db.batches].sort((a,b)=>a.date.localeCompare(b.date)||a.firstBag-b.firstBag);
+ $('batchList').innerHTML=ordered.length?ordered.map(b=>`<div class="item"><div class="row"><strong>${esc(b.date)} · Bags ${b.firstBag}${b.bagCount>1?'–'+(b.firstBag+b.bagCount-1):''}</strong><span class="pill">${b.bagsRemaining} bags left</span></div><div class="hint">${Math.max(0,b.ml-b.usedMl)} ml remaining of ${b.ml} ml</div></div>`).join(''):'<div class="empty">No freezer batches recorded.</div>';
+ const tomorrow=new Date();tomorrow.setDate(tomorrow.getDate()+1);const td=`${tomorrow.getFullYear()}-${String(tomorrow.getMonth()+1).padStart(2,'0')}-${String(tomorrow.getDate()).padStart(2,'0')}`;
+ $('planDateLabel').textContent='Tomorrow · '+td;const plans=db.plans[td]||[];
+ $('planList').innerHTML=plans.length?plans.map((p,i)=>`<div class="item row"><div><strong>${esc(p.time)}</strong><div class="hint">${esc(p.label||'Pump')}</div></div><button class="btn secondary" style="width:auto" data-del-plan="${i}">Remove</button></div>`).join(''):'<div class="empty">No sessions planned yet.</div>';
+}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab));}));
+$('pDate').value=today();$('pTime').value=nowTime();$('summaryDate').value=today();$('fDate').value=today();
+function combined(){$('combined').textContent=((+$('left').value||0)+ (+$('right').value||0))+' ml'}
+$('left').addEventListener('input',combined);$('right').addEventListener('input',combined);
+$('savePump').onclick=()=>{let l=+$('left').value||0,r=+$('right').value||0,latched=$('latched').checked;if(l<0||r<0||(!l&&!r&&!latched))return alert('Enter milk output or tick direct latch.');db.pumps.push({id:crypto.randomUUID(),date:$('pDate').value,time:$('pTime').value,left:l,right:r,latched,note:$('pNote').value.trim()});$('left').value='0';$('right').value='0';$('latched').checked=false;$('pNote').value='';combined();save()};
+$('summaryDate').onchange=render;
+$('addBatch').onclick=()=>{let bags=+$('fBags').value,ml=+$('fMl').value,first=+$('fNumber').value;if(!Number.isInteger(bags)||bags<1||!Number.isInteger(first)||first<1||ml<=0||!$('fDate').value)return alert('Check the date, bag number, bag count and milk volume.');db.batches.push({id:crypto.randomUUID(),date:$('fDate').value,firstBag:first,bagCount:bags,bagsRemaining:bags,ml,usedMl:0});$('fMl').value='';save()};
+$('useMilk').onclick=()=>{let ml=+$('useMl').value,bags=+$('useBags').value;if(ml<=0||ml>mlAvailable()||bags<0||!Number.isInteger(bags)||bags>bagsAvailable())return alert('Check the milk volume and number of bags.');let leftMl=ml,leftBags=bags;[...db.batches].sort((a,b)=>a.date.localeCompare(b.date)||a.firstBag-b.firstBag).forEach(b=>{let take=Math.min(leftMl,b.ml-b.usedMl);b.usedMl+=take;leftMl-=take;let btake=Math.min(leftBags,b.bagsRemaining);b.bagsRemaining-=btake;leftBags-=btake});db.usage.push({date:today(),ml,bags});$('useMl').value='';$('useBags').value='0';save()};
+$('addPlan').onclick=()=>{let time=$('planTime').value;if(!time)return;const d=new Date();d.setDate(d.getDate()+1);const key=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;db.plans[key]=db.plans[key]||[];db.plans[key].push({time,label:$('planLabel').value.trim()});db.plans[key].sort((a,b)=>a.time.localeCompare(b.time));$('planLabel').value='';save()};
+document.addEventListener('click',e=>{let p=e.target.closest('[data-del-pump]');if(p){db.pumps=db.pumps.filter(x=>x.id!==p.dataset.delPump);save()}let q=e.target.closest('[data-del-plan]');if(q){const d=new Date();d.setDate(d.getDate()+1);const k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;db.plans[k].splice(+q.dataset.delPlan,1);save()}});
+$('copyAlarms').onclick=async()=>{const d=new Date();d.setDate(d.getDate()+1);const k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;const lines=(db.plans[k]||[]).map(p=>p.time).join('\n');if(!lines)return alert('Add tomorrow’s pump times first.');try{await navigator.clipboard.writeText(lines);alert('Pump times copied. Paste them into your iPhone Shortcut.')}catch(e){prompt('Copy these pump times:',lines)}};
+function download(name,content,type){let a=document.createElement('a');let u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+$('exportJson').onclick=()=>download('ansels-milk-supply-backup-'+today()+'.json',JSON.stringify(db,null,2),'application/json');
+$('exportCsv').onclick=()=>{let lines=[['date','time','left_ml','right_ml','total_ml','latched','notes'],...db.pumps.map(p=>[p.date,p.time,p.left,p.right,p.left+p.right,p.latched,p.note])];download('ansels-pump-log.csv',lines.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv')};
+$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(!d||!Array.isArray(d.pumps)||!Array.isArray(d.batches))throw 0;if(!confirm('Replace current app data with this backup?'))return;db={pumps:d.pumps,batches:d.batches,usage:d.usage||[],plans:d.plans||{}};save();alert('Backup restored.')}catch(e){alert('Could not read that backup file.')}};
+$('clearData').onclick=()=>{if(confirm('Permanently delete all local Milk Supply data? Export a backup first if needed.')){db={pumps:[],batches:[],usage:[],plans:{}};save()}};
+load();render();
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>

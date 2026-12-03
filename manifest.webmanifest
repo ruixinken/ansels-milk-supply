@@ -1,0 +1,9 @@
+{
+  "name": "Ansel’s Milk Supply",
+  "short_name": "Milk Supply",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f7f3ee",
+  "theme_color": "#f7f3ee",
+  "icons": []
+}
